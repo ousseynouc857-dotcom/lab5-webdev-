@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { api } from "../api.js";
 
 function EventForm({ onCreated, onUnauthorized }) {
   const [title, setTitle] = useState("");
@@ -11,29 +12,20 @@ function EventForm({ onCreated, onUnauthorized }) {
     setErrors({});
 
     try {
-      const res = await fetch("/api/events", {
+      const data = await api("/api/events", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, date, place }),
+        body: { title, date, place },
       });
-      const data = await res.json();
-
-      // The server forgot the session (restart, expiry): tell App.
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
-      }
-      if (!res.ok) {
-        setErrors(data.error.details ?? { form: data.error.message });
-        return;
-      }
-
       onCreated(data);
       setTitle("");
       setDate("");
       setPlace("");
-    } catch {
-      setErrors({ form: "Cannot reach the server." });
+    } catch (err) {
+      if (err.status === 401) {
+        onUnauthorized();
+        return;
+      }
+      setErrors(err.details ?? { form: err.message });
     }
   }
 

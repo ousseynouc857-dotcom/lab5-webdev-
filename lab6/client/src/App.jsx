@@ -76,17 +76,13 @@ function App() {
   async function handleDelete(id) {
     setError("");
     try {
-      const res = await fetch(`/api/events/${id}`, { method: "DELETE" });
-      if (res.status === 401) {
+      await api(`/api/events/${id}`, { method: "DELETE" });
+      setEvents((prev) => prev.filter((event) => event.id !== id));
+    } catch (err) {
+      if (err.status === 401) {
         handleUnauthorized();
         return;
       }
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error.message);
-      }
-      setEvents((prev) => prev.filter((event) => event.id !== id));
-    } catch (err) {
       setError(err.message);
     }
   }
